@@ -1,0 +1,9 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom helpers */
+.centered-div {
+	width: 50%;
+	margin: 0 auto;
+}
