@@ -1,7 +1,5 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 
-const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8000';
-
 interface User {
   id: number;
   firstName: string;
@@ -57,32 +55,28 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   }, []);
 
   const login = async (email: string, password: string): Promise<User> => {
-    try {
-      const response = await fetch(`${API_BASE}/login`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email, password }),
-      });
+    const users = JSON.parse(localStorage.getItem('users') || '[]');
+    const foundUser = users.find((u: any) => u.email === email && u.password === password);
 
-      if (!response.ok) {
-        const error = await response.json().catch(() => ({}));
-        throw new Error(error.detail || 'Login failed');
-      }
-
-      const data = await response.json();
-      const { access_token, ...userData } = data;
-
-      setToken(access_token);
-      setUser(userData);
-      localStorage.setItem('token', access_token);
-      localStorage.setItem('user', JSON.stringify(userData));
-
-      return userData;
-    } catch (error) {
-      throw error;
+    if (!foundUser) {
+      throw new Error('Invalid email or password');
     }
+
+    const userData = {
+      id: foundUser.id,
+      firstName: foundUser.firstName,
+      lastName: foundUser.lastName,
+      email: foundUser.email,
+      role: foundUser.role,
+    };
+
+    const fakeToken = 'fake-token-' + Date.now();
+    setToken(fakeToken);
+    setUser(userData);
+    localStorage.setItem('token', fakeToken);
+    localStorage.setItem('user', JSON.stringify(userData));
+
+    return userData;
   };
 
   const signup = async (userData: {
@@ -92,25 +86,26 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     password: string;
     role?: string;
   }): Promise<{ id: number; email: string }> => {
-    try {
-      const response = await fetch(`${API_BASE}/signup`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(userData),
-      });
+    const users = JSON.parse(localStorage.getItem('users') || '[]');
+    const existingUser = users.find((u: any) => u.email === userData.email);
 
-      if (!response.ok) {
-        const error = await response.json().catch(() => ({}));
-        throw new Error(error.detail || 'Signup failed');
-      }
-
-      const data = await response.json();
-      return data;
-    } catch (error) {
-      throw error;
+    if (existingUser) {
+      throw new Error('Email already registered');
     }
+
+    const newUser = {
+      id: Date.now(), // Simple ID
+      firstName: userData.firstName,
+      lastName: userData.lastName,
+      email: userData.email,
+      password: userData.password, // Store plain for demo
+      role: userData.role || 'student',
+    };
+
+    users.push(newUser);
+    localStorage.setItem('users', JSON.stringify(users));
+
+    return { id: newUser.id, email: newUser.email };
   };
 
   const logout = () => {

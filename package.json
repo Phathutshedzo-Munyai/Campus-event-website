@@ -7,6 +7,7 @@
     "dev": "vite",
     "dev-full": "concurrently \"backend\\\\venv\\\\Scripts\\\\python.exe -m uvicorn backend.app:app --reload\" \"npm run dev\"",
     "build": "vite build",
+    "deploy": "npm run build",
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json"

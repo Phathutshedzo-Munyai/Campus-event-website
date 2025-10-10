@@ -70,7 +70,7 @@ const LoginForm = () => {
               />
               <p className="text-sm text-gray-500 mt-1">Must end with @uwc.ac.za</p>
             </div>
-            
+
             <div className="mb-6">
               <label className="block text-gray-700 mb-2">Password</label>
               <input
@@ -92,12 +92,12 @@ const LoginForm = () => {
               />
               <label htmlFor="rememberMe" className="text-gray-700 select-none">Remember Me</label>
             </div>
-            
+
             <button
               type="submit"
               className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition"
             >
-              Login 
+              Login
             </button>
           </form>
 

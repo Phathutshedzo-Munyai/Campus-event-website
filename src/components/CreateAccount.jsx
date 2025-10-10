@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-
-const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8000';
+import { useAuth } from '../contexts/AuthContext';
 
 const CreateAccount = () => {
   const [formData, setFormData] = useState({
@@ -16,6 +15,7 @@ const CreateAccount = () => {
   const [success, setSuccess] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const navigate = useNavigate();
+  const { signup, login } = useAuth();
 
   const validatePasswordStrength = (password) => {
     const minLength = 8;
@@ -67,49 +67,17 @@ const CreateAccount = () => {
       return;
     }
 
-    // Call signup API
     try {
-      const response = await fetch(`${API_BASE}/signup`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          firstName: formData.firstName,
-          lastName: formData.lastName,
-          email: formData.email,
-          password: formData.password,
-          role: formData.role
-        }),
+      await signup({
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        email: formData.email,
+        password: formData.password,
+        role: formData.role
       });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.detail || 'Signup failed');
-      }
 
       // On success, login automatically
-      const loginResponse = await fetch(`${API_BASE}/login`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          email: formData.email,
-          password: formData.password,
-        }),
-      });
-
-      if (!loginResponse.ok) {
-        const errorData = await loginResponse.json().catch(() => ({}));
-        throw new Error(errorData.detail || 'Login after signup failed');
-      }
-
-      const loginData = await loginResponse.json();
-      const { access_token, ...userData } = loginData;
-
-      localStorage.setItem('token', access_token);
-      localStorage.setItem('user', JSON.stringify(userData));
+      await login(formData.email, formData.password);
 
       if (rememberMe) {
         localStorage.setItem('rememberedUser', JSON.stringify({ email: formData.email, password: formData.password }));
