@@ -2,8 +2,19 @@
 
 A web app for finding and managing campus events at UWC. Students can browse and RSVP to events, organisers can create and manage their own events, and admins approve events before they go live.
 
+## Screenshots
+
+**Landing page:** visitors see a welcome page before signing in.
+
+![Landing page](docs/screenshots/landing.png)
+
+**Events page:** logged-in users can browse, search and RSVP to upcoming events.
+
+![Events page](docs/screenshots/events.png)
+
 ## Features
 
+- Welcome landing page for visitors, with links to sign up or log in
 - Sign up and log in with role-based access (student, staff, organiser, admin)
 - Browse upcoming events on the home page, with search and a calendar view
 - Event detail pages with RSVP and feedback
